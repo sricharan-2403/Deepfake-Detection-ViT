@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sign in to your Validix account.">
+<title>Sign In - Validix</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="auth-page">
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-left-blobs">
+      <div class="blob blob1"></div>
+      <div class="blob blob2"></div>
+    </div>
+    <div class="auth-left-content animate-fade-right">
+      <a href="/" style="text-decoration:none">
+        <span class="auth-brand">&#x1F50D; Validix</span>
+      </a>
+      <p class="auth-tagline">The most advanced AI-powered deepfake detection platform. Powered by Vision Transformers.</p>
+      <div class="auth-features">
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x1F3AF;</span>
+          <span class="auth-feat-text">95%+ detection accuracy with ViT-B/16</span>
+        </div>
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x26A1;</span>
+          <span class="auth-feat-text">Sub-2-second inference pipeline</span>
+        </div>
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x1F525;</span>
+          <span class="auth-feat-text">Grad-CAM visual explainability</span>
+        </div>
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x1F512;</span>
+          <span class="auth-feat-text">Enterprise-grade JWT security</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-card animate-fade-left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">
+        <h2>Welcome Back</h2>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">&#x1F319;</button>
+      </div>
+      <p>Sign in to your deepfake detection dashboard</p>
+
+      <div id="errorMessage" class="error-message"></div>
+      <div id="successMessage" class="success-message"></div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label for="username">Email or Username</label>
+          <input type="text" id="username" name="username" placeholder="your.email@example.com" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+        <div class="checkbox">
+          <input type="checkbox" id="remember" name="remember">
+          <label for="remember">Keep me signed in</label>
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%;justify-content:center;margin-top:0.5rem">
+          Sign In &#x2192;
+        </button>
+      </form>
+
+      <div class="auth-link">
+        <p>Don't have an account? <a href="/register">Create one free</a></p>
+        <p style="margin-top:0.5rem"><a href="/">&#x2190; Back to home</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const remember = document.getElementById('remember').checked;
+  const btn = document.getElementById('submitBtn');
+  const errorDiv = document.getElementById('errorMessage');
+  const successDiv = document.getElementById('successMessage');
+
+  errorDiv.textContent = '';errorDiv.style.display='none';
+  btn.classList.add('loading');btn.textContent='';
+
+  try {
+    const response = await fetch('/api/auth/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username,password,remember}),
+      credentials:'include'
+    });
+    const data = await response.json();
+    if (response.ok) {
+      successDiv.textContent = 'Login successful! Redirecting...';
+      successDiv.style.display = 'block';
+      localStorage.setItem('user', JSON.stringify(data));
+      showToast('success','Welcome back! Redirecting to dashboard...');
+      setTimeout(() => window.location.href = '/dashboard', 1200);
+    } else {
+      errorDiv.textContent = data.error || 'Login failed';
+      errorDiv.style.display = 'block';
+      btn.classList.remove('loading');btn.textContent='Sign In \u2192';
+    }
+  } catch (err) {
+    errorDiv.textContent = 'Network error: ' + err.message;
+    errorDiv.style.display = 'block';
+    btn.classList.remove('loading');btn.textContent='Sign In \u2192';
+  }
+});
+</script>
+</body>
+</html>

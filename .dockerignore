@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+*.egg
+.eggs/
+dist/
+build/
+
+# Virtual env
+venv/
+env/
+ENV/
+.venv/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker_build.log
+compose_error.txt
+Dockerfile
+docker-compose.yml
+
+# Documentation (not needed in container)
+*.md
+!README.md
+
+# Other
+.env
+.env.local
+instance/
+*.db
+*.sqlite
+*.log
+query
+questions.txt
+tests/

@@ -1,0 +1,32 @@
+{
+  "selected_strategy": "single Phase 2 ViT model",
+  "reason": "Ensemble search selected w_phase1=0.0 and w_phase2=1.0, so Phase 2 model alone performed best.",
+  "threshold": 0.9900000000000002,
+  "phase1_test": {
+    "accuracy": 0.8817056396148556,
+    "balanced_accuracy": 0.8810217915678435,
+    "precision_fake": 0.8226351351351351,
+    "recall_fake": 0.9754187909686817,
+    "f1_fake": 0.892535821392869,
+    "roc_auc": 0.9698524928993336,
+    "real_recall": 0.7866247921670053,
+    "fake_recall": 0.9754187909686817,
+    "false_real_as_fake": 1155,
+    "false_fake_as_real": 135,
+    "threshold": 0.9900000000000002
+  },
+  "phase2_test": {
+    "accuracy": 0.9417941794179417,
+    "balanced_accuracy": 0.9417941794179419,
+    "precision_fake": 0.9955131800336512,
+    "recall_fake": 0.8875887588758876,
+    "f1_fake": 0.9384582848683515,
+    "roc_auc": 0.9957264553338021,
+    "real_recall": 0.995999599959996,
+    "fake_recall": 0.8875887588758876,
+    "false_real_as_fake": 40,
+    "false_fake_as_real": 1124,
+    "threshold": 0.9900000000000002
+  },
+  "selection_metric": "best worst-case balanced accuracy across phase1_test and phase2_test"
+}

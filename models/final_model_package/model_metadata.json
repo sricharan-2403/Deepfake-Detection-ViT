@@ -1,0 +1,27 @@
+{
+  "model_name": "ViT Deepfake Detector",
+  "base_architecture": "google/vit-base-patch16-224-in21k",
+  "final_model_source": "vit_phase2/best_hf_model",
+  "task": "binary image classification",
+  "labels": {
+    "0": "real",
+    "1": "fake"
+  },
+  "label_to_id": {
+    "real": 0,
+    "fake": 1
+  },
+  "decision_threshold": 0.99,
+  "fake_probability_rule": "predict fake if softmax(fake) >= 0.99, else real",
+  "training_strategy": [
+    "Phase 1: trained on cleaned Deepfake and Real Images dataset",
+    "Phase 2: fine-tuned with Phase 2 dataset plus Phase 1 replay samples"
+  ],
+  "known_limitations": [
+    "False positives remain on real face images.",
+    "False negatives remain on Phase 2 fake/AI images at high threshold.",
+    "Threshold was selected from experiment results and should be revalidated on a fresh holdout set before production use.",
+    "Model should be treated as assistive, not forensic proof."
+  ],
+  "created_at": "2026-05-25T11:36:42.626896Z"
+}

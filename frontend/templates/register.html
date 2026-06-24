@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Create your free Validix account.">
+<title>Create Account - Validix</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="auth-page">
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-left-blobs">
+      <div class="blob blob1"></div>
+      <div class="blob blob2"></div>
+    </div>
+    <div class="auth-left-content animate-fade-right">
+      <a href="/" style="text-decoration:none">
+        <span class="auth-brand">&#x1F50D; Validix</span>
+      </a>
+      <p class="auth-tagline">Join thousands of researchers and security professionals using AI to combat misinformation.</p>
+      <div class="auth-features">
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x1F194;</span>
+          <span class="auth-feat-text">Free account — no credit card needed</span>
+        </div>
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x1F4CA;</span>
+          <span class="auth-feat-text">Full detection history &amp; analytics</span>
+        </div>
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x1F4BE;</span>
+          <span class="auth-feat-text">Unlimited image uploads</span>
+        </div>
+        <div class="auth-feat">
+          <span class="auth-feat-icon">&#x1F50E;</span>
+          <span class="auth-feat-text">Grad-CAM explainability on every scan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-card animate-fade-left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">
+        <h2>Create Account</h2>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">&#x1F319;</button>
+      </div>
+      <p>Start detecting deepfakes with AI in seconds</p>
+
+      <div id="errorMessage" class="error-message"></div>
+      <div id="successMessage" class="success-message"></div>
+
+      <form id="registerForm" class="auth-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required placeholder="Choose a username (min 3 chars)" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required placeholder="your.email@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required placeholder="Min 8 chars, include uppercase &amp; numbers" autocomplete="new-password">
+          <small>At least 8 characters with uppercase and numbers</small>
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirm_password" required placeholder="Repeat your password" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%;justify-content:center;margin-top:0.5rem">
+          Create Account &#x2192;
+        </button>
+      </form>
+
+      <div class="auth-link">
+        <p>Already have an account? <a href="/login">Sign in here</a></p>
+        <p style="margin-top:0.5rem"><a href="/">&#x2190; Back to home</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('username').value;
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+  const btn = document.getElementById('submitBtn');
+  const errorDiv = document.getElementById('errorMessage');
+  const successDiv = document.getElementById('successMessage');
+
+  errorDiv.textContent='';errorDiv.style.display='none';
+  successDiv.textContent='';successDiv.style.display='none';
+  btn.classList.add('loading');btn.textContent='';
+
+  try {
+    const response = await fetch('/api/auth/register', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username,email,password,confirm_password:confirmPassword}),
+      credentials:'include'
+    });
+    const data = await response.json();
+    if (response.ok) {
+      successDiv.textContent = 'Account created! Redirecting to login...';
+      successDiv.style.display = 'block';
+      showToast('success','Account created successfully! Please sign in.');
+      setTimeout(() => window.location.href = '/login', 1800);
+    } else {
+      errorDiv.textContent = data.error || 'Registration failed';
+      errorDiv.style.display = 'block';
+      btn.classList.remove('loading');btn.textContent='Create Account \u2192';
+    }
+  } catch (err) {
+    errorDiv.textContent = 'Network error: ' + err.message;
+    errorDiv.style.display = 'block';
+    btn.classList.remove('loading');btn.textContent='Create Account \u2192';
+  }
+});
+</script>
+</body>
+</html>

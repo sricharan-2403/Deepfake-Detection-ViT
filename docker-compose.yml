@@ -1,0 +1,84 @@
+services:
+  deepfake-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vit-deepfake-detector
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: development
+      FLASK_APP: backend/app.py
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/deepfake_detector}
+      MONGODB_DB: ${MONGODB_DB:-deepfake_detector}
+      MODEL_PATH: models/phase2_epoch_3.pth
+      UPLOAD_FOLDER: backend/uploads
+      MAX_CONTENT_LENGTH: 16777216
+      DEVICE: ${DEVICE:-cpu}
+      USE_GPU: "false"
+    volumes:
+      - ./backend/uploads:/app/backend/uploads
+      - ./models:/app/models
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - deepfake-network
+
+  # MongoDB service
+  mongodb:
+    image: mongo:7.0
+    container_name: vit-deepfake-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-password}
+      MONGO_INITDB_DATABASE: deepfake_detector
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    restart: unless-stopped
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - deepfake-network
+
+  # Nginx reverse proxy for production
+  nginx:
+    image: nginx:alpine
+    container_name: vit-deepfake-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - deepfake-web
+    restart: unless-stopped
+    networks:
+      - deepfake-network
+    profiles:
+      - prod
+
+volumes:
+  mongodb_data:
+  mongodb_config:
+  uploads_data:
+  models_data:
+
+networks:
+  deepfake-network:
+    driver: bridge
+

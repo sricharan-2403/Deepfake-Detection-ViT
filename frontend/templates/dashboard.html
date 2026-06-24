@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Validix</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
+</head>
+<body class="dashboard-page">
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="/" class="navbar-brand">
+      <h1>&#x1F50D; Validix</h1>
+    </a>
+    <div class="navbar-menu" style="gap:0.75rem">
+      <span id="userDisplay"></span>
+      <a href="/" class="nav-link">Home</a>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">&#x1F319;</button>
+    </div>
+  </div>
+</nav>
+
+<div class="dashboard-body">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section-label">Navigation</div>
+    <div class="menu-items-row" id="sidebarMenu">
+      <button class="menu-item active" data-tab="upload">
+        <span class="menu-item-icon">&#x1F4E4;</span> Upload &amp; Detect
+      </button>
+      <button class="menu-item" data-tab="results">
+        <span class="menu-item-icon">&#x1F4CB;</span> History
+      </button>
+      <button class="menu-item" data-tab="stats">
+        <span class="menu-item-icon">&#x1F4CA;</span> Statistics
+      </button>
+      <button class="menu-item" data-tab="settings">
+        <span class="menu-item-icon">&#x2699;&#xFE0F;</span> Settings
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="dashboard-main">
+
+    <!-- UPLOAD TAB -->
+    <section id="upload" class="tab-content active">
+      <div class="page-header">
+        <h2>Upload &amp; Detect</h2>
+        <p>Drag an image or click to browse. Supports JPEG, PNG, GIF, BMP (max 16MB)</p>
+      </div>
+
+      <div class="upload-zone" id="uploadArea">
+        <span class="upload-zone-icon">&#x1F5BC;&#xFE0F;</span>
+        <h3>Drop Your Image Here</h3>
+        <p>or click to select a file</p>
+        <span class="upload-zone-badge">JPEG &bull; PNG &bull; GIF &bull; BMP &bull; Max 16MB</span>
+        <input type="file" id="fileInput" accept="image/*" style="display:none">
+      </div>
+
+      <div id="uploadStatus" class="upload-status"></div>
+
+      <!-- RESULT CARD -->
+      <div id="detectionResult" class="result-card">
+        <div class="result-grid">
+          <!-- Image area with toggle -->
+          <div class="result-image-area">
+            <div class="controls-row" style="margin-bottom:0.75rem">
+              <div class="result-img-toggle">
+                <button class="img-toggle-btn active" id="btnOriginal">Original</button>
+                <button class="img-toggle-btn" id="btnHeatmap">Grad-CAM</button>
+              </div>
+            </div>
+            <div class="gradcam-container">
+              <img id="resultImage" src="" alt="Uploaded image">
+              <img id="heatmapImage" src="" alt="Grad-CAM heatmap" class="gradcam-hidden">
+            </div>
+          </div>
+
+          <!-- Info area -->
+          <div class="result-info">
+            <div id="verdictBadge" class="verdict-badge">
+              <span class="verdict-dot"></span>
+              <span id="verdictText"></span>
+            </div>
+
+            <div id="textExplanation" style="margin-top:0.75rem;padding:0.75rem;border-radius:0.5rem;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);font-size:0.9rem;color:var(--text2);display:none;line-height:1.4"></div>
+
+            <div class="confidence-gauge-wrap">
+              <div class="gauge-label">Confidence Score</div>
+              <div class="gauge-bar">
+                <div class="gauge-fill" id="gaugeFill"></div>
+              </div>
+              <div class="gauge-value" id="gaugeValue">0%</div>
+            </div>
+
+            <div class="result-meta" id="resultMeta">
+              <div class="meta-row">
+                <span>Prediction</span>
+                <span id="predictionText"></span>
+              </div>
+              <div class="meta-row">
+                <span>Confidence</span>
+                <span id="confidenceText"></span>
+              </div>
+              <div class="meta-row">
+                <span>Fake Probability</span>
+                <span id="fakeProbabilityText"></span>
+              </div>
+              <div class="meta-row">
+                <span>Decision Threshold</span>
+                <span id="thresholdText"></span>
+              </div>
+              <div class="meta-row">
+                <span>Processing Time</span>
+                <span id="processingTimeText"></span>
+              </div>
+            </div>
+
+            <div id="gradcamNote" style="margin-top:1rem;padding:0.75rem;border-radius:0.5rem;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);font-size:0.8rem;color:var(--text2);display:none">
+              &#x1F525; <strong>Grad-CAM</strong> highlights the regions the model focused on. Red/yellow = high attention, blue = low attention.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section id="results" class="tab-content">
+      <div class="page-header">
+        <h2>Detection History</h2>
+        <p>Your recent deepfake analysis results</p>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary btn-sm" id="refreshBtn">&#x1F504; Refresh</button>
+      </div>
+      <div id="historyContainer" class="history-grid"></div>
+      <div id="historyEmpty" class="empty-state" style="display:none">
+        <span class="empty-state-icon">&#x1F4C2;</span>
+        <p>No detections yet. <a href="#" onclick="switchTab('upload')">Upload an image</a> to get started!</p>
+      </div>
+    </section>
+
+    <!-- STATS TAB -->
+    <section id="stats" class="tab-content">
+      <div class="page-header">
+        <h2>Your Statistics</h2>
+        <p>Overview of your detection activity</p>
+      </div>
+      <div class="stats-grid-dash">
+        <div class="stat-card-dash">
+          <span class="stat-card-icon">&#x1F4E4;</span>
+          <span class="stat-card-val" id="totalDetections">0</span>
+          <span class="stat-card-lbl">Total Detections</span>
+        </div>
+        <div class="stat-card-dash">
+          <span class="stat-card-icon">&#x2705;</span>
+          <span class="stat-card-val" id="realCount">0</span>
+          <span class="stat-card-lbl">Real Images</span>
+        </div>
+        <div class="stat-card-dash">
+          <span class="stat-card-icon">&#x26A0;&#xFE0F;</span>
+          <span class="stat-card-val" id="deepfakeCount">0</span>
+          <span class="stat-card-lbl">Deepfakes Found</span>
+        </div>
+        <div class="stat-card-dash">
+          <span class="stat-card-icon">&#x1F3AF;</span>
+          <span class="stat-card-val" id="avgConfidence">0%</span>
+          <span class="stat-card-lbl">Avg Confidence</span>
+        </div>
+      </div>
+      <div class="stats-charts-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:1.5rem;margin-top:2rem">
+        <div class="stat-card-dash" style="padding:1rem;height:300px">
+          <h4 style="margin-bottom:1rem;font-size:0.9rem;color:var(--text2)">Activity (Last 7 Days)</h4>
+          <div style="position:relative;height:85%;width:100%"><canvas id="usageChart"></canvas></div>
+        </div>
+        <div class="stat-card-dash" style="padding:1rem;height:300px">
+          <h4 style="margin-bottom:1rem;font-size:0.9rem;color:var(--text2)">Confidence Distribution</h4>
+          <div style="position:relative;height:85%;width:100%"><canvas id="confidenceChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="settings" class="tab-content">
+      <div class="page-header">
+        <h2>Settings</h2>
+        <p>Manage your account preferences</p>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-section">
+          <h3>&#x1F512; Change Password</h3>
+          <p>Update your account password below</p>
+          <div class="auth-form" style="max-width:420px">
+            <div class="form-group">
+              <label for="currentPassword">Current Password</label>
+              <input type="password" id="currentPassword" placeholder="Enter current password">
+            </div>
+            <div class="form-group">
+              <label for="newPassword">New Password</label>
+              <input type="password" id="newPassword" placeholder="Enter new password">
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">Confirm New Password</label>
+              <input type="password" id="confirmPassword" placeholder="Repeat new password">
+            </div>
+            <button class="btn btn-primary" id="changePasswordBtn">Update Password</button>
+            <div id="passwordMessage" class="message"></div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>&#x1F464; Account Information</h3>
+          <p id="accountInfo" style="color:var(--text2)"></p>
+        </div>
+        <div class="settings-section">
+          <h3>&#x1F4BE; Data Export & Privacy</h3>
+          <p>Download your complete detection history.</p>
+          <button class="btn btn-secondary" style="margin-top:0.5rem" onclick="window.location.href='/api/detection/export'">Export History as CSV</button>
+        </div>
+        <div class="settings-section">
+          <h3>&#x2699;&#xFE0F; Preferences</h3>
+          <p>Customize your dashboard experience.</p>
+          <div class="form-group" style="max-width:420px;display:flex;align-items:center;justify-content:space-between;margin-top:1.5rem;padding:1rem;background:var(--bg2);border-radius:0.5rem;border:1px solid var(--glass-border)">
+            <label for="defaultGradcam" style="margin-bottom:0;cursor:pointer">Show Grad-CAM Heatmap by default</label>
+            <label class="switch" style="margin-bottom:0">
+              <input type="checkbox" id="defaultGradcam">
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}?v=2"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}?v=2"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}?v=2"></script>
+</body>
+</html>
